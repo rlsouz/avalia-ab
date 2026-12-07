@@ -560,6 +560,35 @@ def init_db():
         except Exception:
             pass
 
+    try:
+        cursor.execute("SELECT COUNT(*) FROM usuarios")
+        qtd_usuarios = cursor.fetchone()[0] or 0
+        if qtd_usuarios == 0:
+            from app.security import gerar_hash_senha_segura
+            senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
+            cursor.execute("""
+                INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                "0001",
+                "Pablo Souza",
+                "000.000.000-00",
+                "Administrador Geral",
+                "admin",
+                senha_hash_padrao,
+                "Secretaria Municipal de Educação - Água Boa/MT",
+                "(66) 3468-0000",
+                "pablorobertolima@gmail.com",
+                "",
+                "Ativo",
+            ))
+            conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+
     conn.close()
 
 
@@ -583,7 +612,36 @@ def registrar_log_auditoria(usuario: str, perfil: str, acao: str, detalhes: str,
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (ts_brasilia, usuario, perfil, acao, detalhes, ip_origem, hash_atual))
         conn.commit()
-        conn.close()
+        try:
+        cursor.execute("SELECT COUNT(*) FROM usuarios")
+        qtd_usuarios = cursor.fetchone()[0] or 0
+        if qtd_usuarios == 0:
+            from app.security import gerar_hash_senha_segura
+            senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
+            cursor.execute("""
+                INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                "0001",
+                "Pablo Souza",
+                "000.000.000-00",
+                "Administrador Geral",
+                "admin",
+                senha_hash_padrao,
+                "Secretaria Municipal de Educação - Água Boa/MT",
+                "(66) 3468-0000",
+                "pablorobertolima@gmail.com",
+                "",
+                "Ativo",
+            ))
+            conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+
+    conn.close()
     except Exception as e:
         print(f"[AUDITORIA LGPD ERROR] Falha ao registrar log: {e}")
 
