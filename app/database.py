@@ -247,15 +247,21 @@ def garantir_banco_postgres_criado(db_url: str):
         pass
 
 
+_PG_FALHA_ATE = 0.0
+
+
 def get_db_connection():
     """
     Retorna conexão ativa com o PostgreSQL (padrão principal da plataforma).
     Caso a credencial local do PostgreSQL no .env ainda precise ser ajustada,
     mantém fallback seguro para não derrubar a aplicação.
     """
+    global _PG_FALHA_ATE
+    import time
+
     db_url = obter_database_url()
     pg_options = "-c timezone=America/Sao_Paulo -c statement_timeout=15000 -c lock_timeout=5000 -c idle_in_transaction_session_timeout=30000"
-    if psycopg is not None:
+    if psycopg is not None and time.monotonic() >= _PG_FALHA_ATE:
         try:
             raw_conn = psycopg.connect(db_url, connect_timeout=3, options=pg_options)
             STATUS_BANCO_ATUAL["engine"] = "PostgreSQL"
@@ -276,6 +282,7 @@ def get_db_connection():
                 except Exception as e2:
                     msg_erro = str(e2).splitlines()[0]
 
+            _PG_FALHA_ATE = time.monotonic() + 60.0
             STATUS_BANCO_ATUAL["conectado_postgres"] = False
             STATUS_BANCO_ATUAL["detalhe"] = f"PostgreSQL pendente de credencial no .env ({msg_erro})"
 
