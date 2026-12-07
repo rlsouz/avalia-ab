@@ -283,13 +283,15 @@ function atualizarGraficosParametrizados(alunos, escola, turma, disciplina) {
             label: 'Recorte Selecionado (%)',
             data: realPercs,
             backgroundColor: '#0284c7',
-            borderRadius: 4
+            borderRadius: 4,
+            barThickness: 32
           },
           {
             label: 'Meta Municipal 2026 (%)',
             data: [8.0, 18.0, 52.0, 22.0],
             backgroundColor: '#d97706',
-            borderRadius: 4
+            borderRadius: 4,
+            barThickness: 32
           }
         ]
       },
