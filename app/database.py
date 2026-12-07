@@ -561,9 +561,9 @@ def init_db():
             pass
 
     try:
-        cursor.execute("SELECT COUNT(*) FROM usuarios")
-        qtd_usuarios = cursor.fetchone()[0] or 0
-        if qtd_usuarios == 0:
+        cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = LOWER(?)", ("pablorobertolima@gmail.com",))
+        existe_admin = cursor.fetchone()
+        if not existe_admin:
             from app.security import gerar_hash_senha_segura
             senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
             cursor.execute("""
@@ -613,9 +613,9 @@ def registrar_log_auditoria(usuario: str, perfil: str, acao: str, detalhes: str,
         """, (ts_brasilia, usuario, perfil, acao, detalhes, ip_origem, hash_atual))
         conn.commit()
         try:
-        cursor.execute("SELECT COUNT(*) FROM usuarios")
-        qtd_usuarios = cursor.fetchone()[0] or 0
-        if qtd_usuarios == 0:
+        cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = LOWER(?)", ("pablorobertolima@gmail.com",))
+        existe_admin = cursor.fetchone()
+        if not existe_admin:
             from app.security import gerar_hash_senha_segura
             senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
             cursor.execute("""
