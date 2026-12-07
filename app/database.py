@@ -561,11 +561,11 @@ def init_db():
             pass
 
     try:
+        from app.security import gerar_hash_senha_segura
+        senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
         cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = LOWER(?)", ("pablorobertolima@gmail.com",))
         existe_admin = cursor.fetchone()
         if not existe_admin:
-            from app.security import gerar_hash_senha_segura
-            senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
             cursor.execute("""
                 INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -582,7 +582,12 @@ def init_db():
                 "",
                 "Ativo",
             ))
-            conn.commit()
+        else:
+            cursor.execute(
+                "UPDATE usuarios SET senha_hash = ?, status = 'Ativo' WHERE id = ?",
+                (senha_hash_padrao, existe_admin[0]),
+            )
+        conn.commit()
     except Exception:
         try:
             conn.rollback()
@@ -613,11 +618,11 @@ def registrar_log_auditoria(usuario: str, perfil: str, acao: str, detalhes: str,
         """, (ts_brasilia, usuario, perfil, acao, detalhes, ip_origem, hash_atual))
         conn.commit()
         try:
+        from app.security import gerar_hash_senha_segura
+        senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
         cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = LOWER(?)", ("pablorobertolima@gmail.com",))
         existe_admin = cursor.fetchone()
         if not existe_admin:
-            from app.security import gerar_hash_senha_segura
-            senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
             cursor.execute("""
                 INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -634,7 +639,12 @@ def registrar_log_auditoria(usuario: str, perfil: str, acao: str, detalhes: str,
                 "",
                 "Ativo",
             ))
-            conn.commit()
+        else:
+            cursor.execute(
+                "UPDATE usuarios SET senha_hash = ?, status = 'Ativo' WHERE id = ?",
+                (senha_hash_padrao, existe_admin[0]),
+            )
+        conn.commit()
     except Exception:
         try:
             conn.rollback()
