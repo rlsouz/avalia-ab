@@ -216,7 +216,7 @@ function atualizarGraficosParametrizados(alunos, escola, turma, disciplina) {
         data: dataLp,
         backgroundColor: '#0284c7',
         borderRadius: 4,
-        maxBarThickness: 48
+        barThickness: 32
       });
     }
     if (disciplina === 'todas' || disciplina === 'Matemática') {
@@ -225,7 +225,7 @@ function atualizarGraficosParametrizados(alunos, escola, turma, disciplina) {
         data: dataMat,
         backgroundColor: '#059669',
         borderRadius: 4,
-        maxBarThickness: 48
+        barThickness: 32
       });
     }
 
