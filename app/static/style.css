@@ -1716,3 +1716,41 @@ main, .app-main, #main-content {
     padding-right: 12px !important;
   }
 }
+
+/* ==========================================================================
+   IMPRESSÃO LIMPA DE RELATÓRIOS (somente logomarca, nome do relatório e conteúdo)
+   ========================================================================== */
+@media print {
+  .header-nav,
+  .header-info-row,
+  .panel-filtro-notas,
+  .app-footer,
+  footer {
+    display: none !important;
+  }
+
+  .app-header {
+    box-shadow: none !important;
+    border: none !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .header-platform-title {
+    display: none !important;
+  }
+
+  .screen-header {
+    margin-top: 4px !important;
+    margin-bottom: 12px !important;
+  }
+
+  body,
+  main,
+  .app-main,
+  #main-content {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
