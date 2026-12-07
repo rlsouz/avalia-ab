@@ -215,7 +215,8 @@ function atualizarGraficosParametrizados(alunos, escola, turma, disciplina) {
         label: 'Nota Língua Portuguesa (0 a 10)',
         data: dataLp,
         backgroundColor: '#0284c7',
-        borderRadius: 4
+        borderRadius: 4,
+        maxBarThickness: 48
       });
     }
     if (disciplina === 'todas' || disciplina === 'Matemática') {
@@ -223,7 +224,8 @@ function atualizarGraficosParametrizados(alunos, escola, turma, disciplina) {
         label: 'Nota Matemática (0 a 10)',
         data: dataMat,
         backgroundColor: '#059669',
-        borderRadius: 4
+        borderRadius: 4,
+        maxBarThickness: 48
       });
     }
 
