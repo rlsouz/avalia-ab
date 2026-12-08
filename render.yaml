@@ -10,6 +10,6 @@ services:
       - key: PYTHON_VERSION
         value: 3.11.8
       - key: AVALIA_SECRET_KEY
-        value: 028e69c1adccf7053b7fc1cb8cf51588a56ff797f7939fa161bd59c801b83635
+        sync: false
       - key: DATABASE_URL
-        value: postgresql://postgres.utgyyjwiziekpcvbjjuf:AvaliaAB2026%40Seduc@aws-0-us-east-1.pooler.supabase.com:6543/postgres
+        sync: false

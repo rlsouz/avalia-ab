@@ -568,33 +568,35 @@ def init_db():
             pass
 
     try:
-        from app.security import gerar_hash_senha_segura
-        senha_hash_padrao = gerar_hash_senha_segura("@laikaba123")
-        cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = LOWER(?)", ("pablorobertolima@gmail.com",))
-        existe_admin = cursor.fetchone()
-        if not existe_admin:
-            cursor.execute("""
-                INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                "0001",
-                "Pablo Souza",
-                "000.000.000-00",
-                "Administrador Geral",
-                "admin",
-                senha_hash_padrao,
-                "Secretaria Municipal de Educação - Água Boa/MT",
-                "(66) 3468-0000",
-                "pablorobertolima@gmail.com",
-                "",
-                "Ativo",
-            ))
-        else:
-            cursor.execute(
-                "UPDATE usuarios SET senha_hash = ?, status = 'Ativo' WHERE id = ?",
-                (senha_hash_padrao, existe_admin[0]),
-            )
-        conn.commit()
+        senha_padrao_env = os.environ.get("AVALIA_ADMIN_DEFAULT_PASS", "").strip()
+        if senha_padrao_env:
+            from app.security import gerar_hash_senha_segura
+            senha_hash_padrao = gerar_hash_senha_segura(senha_padrao_env)
+            cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = LOWER(?)", ("pablorobertolima@gmail.com",))
+            existe_admin = cursor.fetchone()
+            if not existe_admin:
+                cursor.execute("""
+                    INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    "0001",
+                    "Pablo Souza",
+                    "000.000.000-00",
+                    "Administrador Geral",
+                    "admin",
+                    senha_hash_padrao,
+                    "Secretaria Municipal de Educação - Água Boa/MT",
+                    "(66) 3468-0000",
+                    "pablorobertolima@gmail.com",
+                    "",
+                    "Ativo",
+                ))
+            else:
+                cursor.execute(
+                    "UPDATE usuarios SET senha_hash = ?, status = 'Ativo' WHERE id = ?",
+                    (senha_hash_padrao, existe_admin[0]),
+                )
+            conn.commit()
     except Exception:
         try:
             conn.rollback()
