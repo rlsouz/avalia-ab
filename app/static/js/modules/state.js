@@ -630,17 +630,36 @@ function converterNotaParaNumero(strVal) {
   return Math.max(0.0, Math.min(10.0, parsed));
 }
 
-// Helper de Conformidade LGPD (Art. 6º, VII): Mascaramento de dados pessoais (CPF)
+// Helper de Conformidade LGPD (Art. 6º, VII): Mascaramento de dados pessoais (CPF, E-mail e Telefone)
 function mascararCPF(cpfStr) {
   if (!cpfStr) return '—';
-  // Perfis com privilégio total de TI / Administração veem completo
-  if (perfilAtivoRBAC === 'admin') return cpfStr;
-
   const limpo = String(cpfStr).replace(/\D/g, '');
   if (limpo.length === 11) {
     return `${limpo.slice(0, 3)}.***.***-${limpo.slice(9, 11)}`;
   }
   return '***.***.***-**';
+}
+
+function mascararEmail(emailStr) {
+  if (!emailStr) return '—';
+  const str = String(emailStr).trim();
+  const partes = str.split('@');
+  if (partes.length !== 2 || !partes[0]) return '***@***';
+  const local = partes[0];
+  const prefixo = local.slice(0, Math.min(2, local.length));
+  return `${prefixo}***@${partes[1]}`;
+}
+
+function mascararTelefone(telStr) {
+  if (!telStr) return '—';
+  const limpo = String(telStr).replace(/\D/g, '');
+  if (limpo.length >= 10) {
+    return `(${limpo.slice(0, 2)}) *****-${limpo.slice(-4)}`;
+  }
+  if (limpo.length >= 4) {
+    return `****-${limpo.slice(-4)}`;
+  }
+  return '(**) *****-****';
 }
 
 // --- 1. ROTEAMENTO DE TELAS PRINCIPAIS SPA COM POLÍTICA RBAC ---

@@ -435,6 +435,8 @@ function renderizarUsuarios(items) {
     items.forEach(u => {
       const perfilNome = PERMISSOES_RBAC_UI[u.perfil]?.nome || (u.perfil ? u.perfil.toUpperCase() : 'ADMIN');
       const cpfFormatado = typeof mascararCPF === 'function' ? mascararCPF(u.cpf) : u.cpf;
+      const telFormatado = typeof mascararTelefone === 'function' ? mascararTelefone(u.telefone) : u.telefone;
+      const emailFormatado = typeof mascararEmail === 'function' ? mascararEmail(u.email) : u.email;
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><code>${u.codigo}</code></td>
@@ -442,8 +444,8 @@ function renderizarUsuarios(items) {
         <td>${cpfFormatado}</td>
         <td><span class="badge-tag" style="background: rgba(0, 45, 98, 0.08); color: var(--gov-primary); font-weight: 700;">${perfilNome}</span></td>
         <td>${u.endereco}</td>
-        <td>${u.telefone}</td>
-        <td>${u.email}</td>
+        <td>${telFormatado}</td>
+        <td>${emailFormatado}</td>
         <td><span class="badge-status ativo">${u.status}</span></td>
         <td style="text-align: center;">
           <div style="display: flex; gap: 6px; justify-content: center;">
