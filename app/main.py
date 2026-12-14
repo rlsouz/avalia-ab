@@ -610,7 +610,7 @@ def obter_metricas():
     nota_mat = round(float(avg_mat), 1) if avg_mat is not None else 0.0
 
     cfg_part = obter_config_db("participacao", ParametrizacaoParticipacao())
-    cursor.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(ausente, 0) = 0 AND (nota_lp IS NOT NULL OR nota_mat IS NOT NULL)")
+    cursor.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(ausente, 0) = 0")
     alunos_avaliados_auto = cursor.fetchone()[0] or 0
     taxa_part_str = "0.0%"
     if cfg_part.alunos_previstos > 0:
@@ -776,7 +776,7 @@ def ler_cfg_participacao():
     cfg = obter_config_db("participacao", ParametrizacaoParticipacao())
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(ausente, 0) = 0 AND (nota_lp IS NOT NULL OR nota_mat IS NOT NULL)")
+    cursor.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(ausente, 0) = 0")
     cfg.alunos_avaliados = cursor.fetchone()[0] or 0
     conn.close()
     return cfg
