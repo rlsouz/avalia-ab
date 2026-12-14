@@ -235,12 +235,14 @@ function renderizarTabelaAlunosNotas(alunos) {
   }
 
   tbody.innerHTML = alunos.map(a => {
-    const notaLP = (a.nota_lp !== undefined && a.nota_lp !== null) ? Number(a.nota_lp).toFixed(1) : '';
-    const notaMAT = (a.nota_mat !== undefined && a.nota_mat !== null) ? Number(a.nota_mat).toFixed(1) : '';
+    const ehAusente = Boolean(a.ausente);
+    const notaLP = (!ehAusente && a.nota_lp !== undefined && a.nota_lp !== null) ? Number(a.nota_lp).toFixed(1) : '';
+    const notaMAT = (!ehAusente && a.nota_mat !== undefined && a.nota_mat !== null) ? Number(a.nota_mat).toFixed(1) : '';
     const notaCIE = (a.nota_ciencias !== undefined && a.nota_ciencias !== null) ? Number(a.nota_ciencias).toFixed(1) : '';
 
     let nivelBadgeClass = 'concluida';
-    if (a.nivel_lp === 'Abaixo do Básico' || a.nivel_mat === 'Abaixo do Básico') nivelBadgeClass = 'intervencao';
+    if (ehAusente || a.nivel_lp === 'Ausente') nivelBadgeClass = 'agendada';
+    else if (a.nivel_lp === 'Abaixo do Básico' || a.nivel_mat === 'Abaixo do Básico') nivelBadgeClass = 'intervencao';
     else if (a.nivel_lp === 'Básico' || a.nivel_mat === 'Básico') nivelBadgeClass = 'agendada';
 
     const normalizada = (disciplinaSelecionadaNotas || 'todas').toLowerCase();
@@ -269,6 +271,7 @@ function renderizarTabelaAlunosNotas(alunos) {
             class="form-control input-nota-tabela"
             style="width: 75px; text-align: center; padding: 4px 6px; font-weight: 700; color: var(--gov-primary); display: inline-block;"
             onchange="aoDigitarNota(${a.id})"
+            ${ehAusente ? 'disabled' : ''}
           />
         </td>
         <td style="text-align: center; ${dispMAT}">
@@ -282,6 +285,7 @@ function renderizarTabelaAlunosNotas(alunos) {
             class="form-control input-nota-tabela"
             style="width: 75px; text-align: center; padding: 4px 6px; font-weight: 700; color: var(--color-success); display: inline-block;"
             onchange="aoDigitarNota(${a.id})"
+            ${ehAusente ? 'disabled' : ''}
           />
         </td>
         <td style="text-align: center;">
@@ -290,7 +294,11 @@ function renderizarTabelaAlunosNotas(alunos) {
           </span>
         </td>
         <td style="text-align: center;">
-          <div style="display: flex; gap: 6px; justify-content: center;">
+          <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
+            <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 600; color: #b45309; cursor: pointer; margin: 0;" title="Marcar aluno como ausente (excluído da média)">
+              <input type="checkbox" id="check-ausente-${a.id}" ${ehAusente ? 'checked' : ''} onchange="aoAlternarFalta(${a.id}, this.checked)" />
+              Faltou
+            </label>
             <button 
               class="btn btn-primary" 
               style="padding: 5px 10px; font-size: 0.76rem;" 
@@ -324,15 +332,31 @@ function aoDigitarNota(alunoId) {
 }
 
 // Salvar a nota de uma linha individual
+async function aoAlternarFalta(alunoId, isAusente) {
+  const inputLP = document.getElementById(`input-nota-lp-${alunoId}`);
+  const inputMAT = document.getElementById(`input-nota-mat-${alunoId}`);
+  if (inputLP) {
+    inputLP.disabled = isAusente;
+    if (isAusente) inputLP.value = '';
+  }
+  if (inputMAT) {
+    inputMAT.disabled = isAusente;
+    if (isAusente) inputMAT.value = '';
+  }
+  await salvarNotaLinha(alunoId);
+}
+
 async function salvarNotaLinha(alunoId) {
   const inputLP = document.getElementById(`input-nota-lp-${alunoId}`);
   const inputMAT = document.getElementById(`input-nota-mat-${alunoId}`);
+  const checkAusente = document.getElementById(`check-ausente-${alunoId}`);
   const btn = document.getElementById(`btn-salvar-aluno-${alunoId}`);
 
   if (!inputLP || !inputMAT) return;
 
-  const notaLP = converterNotaParaNumero(inputLP.value);
-  const notaMAT = converterNotaParaNumero(inputMAT.value);
+  const isAusente = checkAusente ? checkAusente.checked : false;
+  const notaLP = isAusente ? 0.0 : converterNotaParaNumero(inputLP.value);
+  const notaMAT = isAusente ? 0.0 : converterNotaParaNumero(inputMAT.value);
 
   if (btn) btn.innerHTML = 'Gravando...';
 
@@ -343,6 +367,7 @@ async function salvarNotaLinha(alunoId) {
       body: JSON.stringify({
         nota_lp: notaLP,
         nota_mat: notaMAT,
+        ausente: isAusente ? 1 : 0,
         ano_letivo: anoLetivoNotas
       })
     });
@@ -356,17 +381,18 @@ async function salvarNotaLinha(alunoId) {
     if (idx !== -1) listaAlunosGlobal[idx] = alunoAtualizado;
 
     // Manter valores normalizados nos inputs
-    inputLP.value = alunoAtualizado.nota_lp.toFixed(1);
-    inputMAT.value = alunoAtualizado.nota_mat.toFixed(1);
+    inputLP.value = alunoAtualizado.ausente ? '' : alunoAtualizado.nota_lp.toFixed(1);
+    inputMAT.value = alunoAtualizado.ausente ? '' : alunoAtualizado.nota_mat.toFixed(1);
 
     // Atualizar badge de nível
     const badgeNivel = document.getElementById(`badge-nivel-${alunoId}`);
     if (badgeNivel) {
       let nivelBadgeClass = 'concluida';
-      if (alunoAtualizado.nivel_lp === 'Abaixo do Básico' || alunoAtualizado.nivel_mat === 'Abaixo do Básico') nivelBadgeClass = 'intervencao';
+      if (alunoAtualizado.ausente || alunoAtualizado.nivel_lp === 'Ausente') nivelBadgeClass = 'agendada';
+      else if (alunoAtualizado.nivel_lp === 'Abaixo do Básico' || alunoAtualizado.nivel_mat === 'Abaixo do Básico') nivelBadgeClass = 'intervencao';
       else if (alunoAtualizado.nivel_lp === 'Básico' || alunoAtualizado.nivel_mat === 'Básico') nivelBadgeClass = 'agendada';
       badgeNivel.className = `badge-status ${nivelBadgeClass}`;
-      badgeNivel.textContent = alunoAtualizado.nivel_lp;
+      badgeNivel.textContent = alunoAtualizado.ausente ? 'Ausente' : alunoAtualizado.nivel_lp;
     }
 
     if (btn) {

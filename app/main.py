@@ -318,6 +318,7 @@ class AlunoCadastro(BaseModel):
     proficiencia_lp: float = 0.0
     proficiencia_mat: float = 0.0
     situacao: str = "Ativo"
+    ausente: int = 0
 
 class NovoAlunoCadastroDTO(BaseModel):
     codigo_escola: str
@@ -404,6 +405,7 @@ class AtualizarNotaAlunoDTO(BaseModel):
     nota_ciencias: Optional[float] = None
     ano_letivo: Optional[str] = "2026"
     observacoes: Optional[str] = None
+    ausente: Optional[int] = None
 
 class ItemHabilidadeBNCC(BaseModel):
     codigo: str
@@ -481,11 +483,14 @@ def recalcular_medias_rede():
     param_niveis = obter_config_db("parametrizacao_media_nivel", ParametrizacaoMediaNivel())
 
     # Atualiza níveis de todos os alunos com base na parametrização atual
-    cursor.execute("SELECT id, nota_lp, nota_mat FROM alunos")
+    cursor.execute("SELECT id, nota_lp, nota_mat, COALESCE(ausente, 0) AS ausente FROM alunos")
     alunos_lista = cursor.fetchall()
     for a in alunos_lista:
-        novo_nivel_lp = determinar_nivel(a["nota_lp"], param_niveis)
-        novo_nivel_mat = determinar_nivel(a["nota_mat"], param_niveis)
+        if a["ausente"]:
+            novo_nivel_lp, novo_nivel_mat = "Ausente", "Ausente"
+        else:
+            novo_nivel_lp = determinar_nivel(a["nota_lp"], param_niveis)
+            novo_nivel_mat = determinar_nivel(a["nota_mat"], param_niveis)
         cursor.execute("UPDATE alunos SET nivel_lp = ?, nivel_mat = ? WHERE id = ?", (novo_nivel_lp, novo_nivel_mat, a["id"]))
 
     # Atualiza total de alunos vinculados a cada turma com base nos estudantes cadastrados
@@ -517,18 +522,19 @@ def recalcular_medias_rede():
         cursor.execute("SELECT COUNT(*), COALESCE(SUM(total_alunos), 0) FROM turmas WHERE codigo_escola = ? OR lower(nome_escola) = lower(?)", (esc_cod, esc_nome))
         turmas_count, turmas_alunos = cursor.fetchone()
 
-        # Total de alunos nominais cadastrados
-        cursor.execute("SELECT COUNT(*), AVG(nota_lp), AVG(nota_mat), AVG(proficiencia_lp), AVG(proficiencia_mat) FROM alunos WHERE codigo_escola = ? OR lower(nome_escola) = lower(?)", (esc_cod, esc_nome))
-        alunos_count, avg_lp, avg_mat, prof_lp, prof_mat = cursor.fetchone()
+        # Total de alunos nominais cadastrados e médias apenas dos presentes
+        cursor.execute("SELECT COUNT(*) FROM alunos WHERE codigo_escola = ? OR lower(nome_escola) = lower(?)", (esc_cod, esc_nome))
+        total_alunos_escola = cursor.fetchone()[0] or 0
 
-        total_alunos_escola = alunos_count
+        cursor.execute("SELECT COUNT(*), AVG(nota_lp), AVG(nota_mat), AVG(proficiencia_lp), AVG(proficiencia_mat) FROM alunos WHERE (codigo_escola = ? OR lower(nome_escola) = lower(?)) AND COALESCE(ausente, 0) = 0", (esc_cod, esc_nome))
+        presentes_count, avg_lp, avg_mat, prof_lp, prof_mat = cursor.fetchone()
 
         avg_lp = round(float(avg_lp), 1) if avg_lp is not None else 0.0
         avg_mat = round(float(avg_mat), 1) if avg_mat is not None else 0.0
         prof_lp = round(float(prof_lp), 1) if prof_lp is not None else avg_lp
         prof_mat = round(float(prof_mat), 1) if prof_mat is not None else avg_mat
 
-        taxa_part_esc = "0.0%" if total_alunos_escola == 0 else "100.0%"
+        taxa_part_esc = "0.0%" if total_alunos_escola == 0 else f"{round((presentes_count / total_alunos_escola) * 100, 1)}%"
         cursor.execute("""
             UPDATE escolas 
             SET total_turmas = ?, total_alunos = ?, nota_media_lp = ?, nota_media_mat = ?, proficiencia_lp = ?, proficiencia_mat = ?, taxa_participacao = ?
@@ -1397,26 +1403,36 @@ def atualizar_notas_aluno(aluno_id: int, dados: AtualizarNotaAlunoDTO):
     nota_lp = aluno["nota_lp"]
     nota_mat = aluno["nota_mat"]
     nota_cie = aluno["nota_ciencias"]
+    ausente = int(dados.ausente) if dados.ausente is not None else int(aluno["ausente"] or 0)
 
-    if dados.nota_lp is not None:
-        nota_lp = max(0.0, min(10.0, round(float(dados.nota_lp), 1)))
-    if dados.nota_mat is not None:
-        nota_mat = max(0.0, min(10.0, round(float(dados.nota_mat), 1)))
-    if dados.nota_ciencias is not None:
-        nota_cie = max(0.0, min(10.0, round(float(dados.nota_ciencias), 1)))
+    if ausente:
+        nota_lp = 0.0
+        nota_mat = 0.0
+        nota_cie = 0.0
+        prof_lp = 0.0
+        prof_mat = 0.0
+        nivel_lp = "Ausente"
+        nivel_mat = "Ausente"
+    else:
+        if dados.nota_lp is not None:
+            nota_lp = max(0.0, min(10.0, round(float(dados.nota_lp), 1)))
+        if dados.nota_mat is not None:
+            nota_mat = max(0.0, min(10.0, round(float(dados.nota_mat), 1)))
+        if dados.nota_ciencias is not None:
+            nota_cie = max(0.0, min(10.0, round(float(dados.nota_ciencias), 1)))
 
-    prof_lp = round(150.0 + (nota_lp * 13.0), 1)
-    prof_mat = round(150.0 + (nota_mat * 13.5), 1)
-    nivel_lp = determinar_nivel(nota_lp)
-    nivel_mat = determinar_nivel(nota_mat)
+        prof_lp = round(150.0 + (nota_lp * 13.0), 1)
+        prof_mat = round(150.0 + (nota_mat * 13.5), 1)
+        nivel_lp = determinar_nivel(nota_lp)
+        nivel_mat = determinar_nivel(nota_mat)
 
     cursor.execute("""
         UPDATE alunos
         SET nota_lp = ?, nota_mat = ?, nota_ciencias = ?,
             proficiencia_lp = ?, proficiencia_mat = ?,
-            nivel_lp = ?, nivel_mat = ?
+            nivel_lp = ?, nivel_mat = ?, ausente = ?
         WHERE id = ?
-    """, (nota_lp, nota_mat, nota_cie, prof_lp, prof_mat, nivel_lp, nivel_mat, aluno_id))
+    """, (nota_lp, nota_mat, nota_cie, prof_lp, prof_mat, nivel_lp, nivel_mat, ausente, aluno_id))
     if dados.observacoes and dados.observacoes.strip():
         cursor.execute("UPDATE alunos SET parecer_pedagogico = ? WHERE id = ?", (dados.observacoes.strip(), aluno_id))
     conn.commit()

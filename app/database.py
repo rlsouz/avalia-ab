@@ -430,9 +430,20 @@ def init_db():
         habilidades_dominadas_json TEXT DEFAULT '',
         habilidades_desenvolvimento_json TEXT DEFAULT '',
         habilidades_intervencao_json TEXT DEFAULT '',
-        parecer_pedagogico TEXT DEFAULT ''
+        parecer_pedagogico TEXT DEFAULT '',
+        ausente INTEGER DEFAULT 0
     );
     """)
+    try:
+        if is_pg:
+            cursor.execute("ALTER TABLE alunos ADD COLUMN IF NOT EXISTS ausente INTEGER DEFAULT 0;")
+        else:
+            cursor.execute("PRAGMA table_info(alunos)")
+            cols_alunos = [r[1] for r in cursor.fetchall()]
+            if "ausente" not in cols_alunos:
+                cursor.execute("ALTER TABLE alunos ADD COLUMN ausente INTEGER DEFAULT 0;")
+    except Exception:
+        pass
 
     # 4. Cargos
     cursor.execute(f"""
