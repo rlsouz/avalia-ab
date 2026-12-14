@@ -313,9 +313,9 @@ class AlunoCadastro(BaseModel):
     turma: str
     sala: str
     turno: str
-    nota_lp: float = 0.0
-    nota_mat: float = 0.0
-    nota_ciencias: float = 0.0
+    nota_lp: Optional[float] = None
+    nota_mat: Optional[float] = None
+    nota_ciencias: Optional[float] = None
     frequencia: str = "100%"
     nivel_lp: str = "Adequado"
     nivel_mat: str = "Adequado"
@@ -1318,9 +1318,9 @@ def cadastrar_aluno(dados: NovoAlunoCadastroDTO):
             pass
     codigo_seq = f"{(max_num + 1):04d}" 
 
-    nota_lp = max(0.0, min(10.0, round(float(dados.nota_lp or 8.0), 1)))
-    nota_mat = max(0.0, min(10.0, round(float(dados.nota_mat or 8.0), 1)))
-    nota_cie = max(0.0, min(10.0, round(float(dados.nota_ciencias or 8.0), 1)))
+    nota_lp = max(0.0, min(10.0, round(float(dados.nota_lp), 1))) if dados.nota_lp is not None else None
+    nota_mat = max(0.0, min(10.0, round(float(dados.nota_mat), 1))) if dados.nota_mat is not None else None
+    nota_cie = max(0.0, min(10.0, round(float(dados.nota_ciencias), 1))) if dados.nota_ciencias is not None else None
     prof_lp = round(150.0 + (nota_lp * 13.0), 1)
     prof_mat = round(150.0 + (nota_mat * 13.5), 1)
     nivel_lp = determinar_nivel(nota_lp)

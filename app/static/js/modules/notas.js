@@ -486,8 +486,8 @@ function abrirModalEditarNotaAluno(alunoId) {
   document.getElementById('edit-modal-aluno-cod').textContent = aluno.codigo_aluno;
   document.getElementById('edit-modal-ano-letivo').value = anoLetivoNotas;
 
-  const notaLp = (aluno.nota_lp !== undefined && aluno.nota_lp !== null) ? aluno.nota_lp : 8.0;
-  const notaMat = (aluno.nota_mat !== undefined && aluno.nota_mat !== null) ? aluno.nota_mat : 8.0;
+  const notaLp = (aluno.nota_lp !== undefined && aluno.nota_lp !== null) ? aluno.nota_lp : '';
+  const notaMat = (aluno.nota_mat !== undefined && aluno.nota_mat !== null) ? aluno.nota_mat : '';
 
   document.getElementById('edit-modal-nota-lp').value = formatarNota(notaLp);
   document.getElementById('edit-modal-nota-mat').value = formatarNota(notaMat);
