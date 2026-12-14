@@ -26,7 +26,7 @@
         <div class="modal-row">
           <div class="modal-form-group">
             <label>Perfil de Acesso / Permissões (RBAC)</label>
-            <select id="cad-usu-perfil" class="modal-select" required>
+            <select id="cad-usu-perfil" class="modal-select" required onchange="atualizarCamposEscolaPorPerfil(this.value)">
               <option value="admin">Administrador (SEDUC / TI)</option>
               <option value="coordenador">Coordenador Pedagógico</option>
               <option value="diretor">Diretor / Secretário</option>

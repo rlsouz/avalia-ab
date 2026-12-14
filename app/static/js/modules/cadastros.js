@@ -543,6 +543,27 @@ function abrirModalCadUsuario() {
   document.getElementById('modal-cad-usuario').classList.add('active');
 }
 
+function atualizarCamposEscolaPorPerfil(perfil) {
+  const inputCod = document.getElementById('cad-usu-codigo-escola');
+  const inputNome = document.getElementById('cad-usu-nome-escola');
+  if (!inputCod || !inputNome) return;
+
+  const p = String(perfil || '').trim().toLowerCase();
+  const acessoTotal = (p === 'admin' || p === 'coordenador');
+
+  inputCod.disabled = acessoTotal;
+  inputNome.disabled = acessoTotal;
+  if (acessoTotal) {
+    inputCod.value = '';
+    inputNome.value = '';
+    inputCod.placeholder = 'Acesso a todas as escolas';
+    inputNome.placeholder = 'Acesso a todas as escolas';
+  } else {
+    inputCod.placeholder = 'Ex: 001';
+    inputNome.placeholder = 'Ex: Escola Municipal Cecília Meireles';
+  }
+}
+
 function preencherNomeEscolaUsuario(codigoDigitado) {
   const inputNome = document.getElementById('cad-usu-nome-escola');
   if (!inputNome) return;
@@ -576,7 +597,10 @@ function abrirModalEditarUsuario(id) {
   if (inputNomeEsc) inputNomeEsc.value = u.nome_escola || '';
 
   const selPerfil = document.getElementById('cad-usu-perfil');
-  if (selPerfil) selPerfil.value = u.perfil || 'admin';
+  if (selPerfil) {
+    selPerfil.value = u.perfil || 'admin';
+    atualizarCamposEscolaPorPerfil(selPerfil.value);
+  }
 
   // Na edição a senha é opcional: só altera se o operador digitar uma nova
   const inputSenha = document.getElementById('cad-usu-senha');
