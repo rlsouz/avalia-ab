@@ -73,56 +73,81 @@ async function carregarTodasMetricas() {
   }
 }
 
+let alunosDashboardCache = [];
+
+function atualizarGraficoEscolasDashboard(escolaFiltro = 'todas') {
+  const grupos = {};
+  alunosDashboardCache.forEach(a => {
+    if (a.ausente) return;
+    if (escolaFiltro !== 'todas' && (a.nome_escola || '') !== escolaFiltro) return;
+    const temLP = a.nota_lp !== null && a.nota_lp !== undefined;
+    const temMAT = a.nota_mat !== null && a.nota_mat !== undefined;
+    if (!temLP && !temMAT) return;
+    const chave = (a.turma || 'Turma').trim();
+    if (!grupos[chave]) grupos[chave] = { lpSum: 0, lpCnt: 0, matSum: 0, matCnt: 0 };
+    if (temLP) { grupos[chave].lpSum += Number(a.nota_lp); grupos[chave].lpCnt += 1; }
+    if (temMAT) { grupos[chave].matSum += Number(a.nota_mat); grupos[chave].matCnt += 1; }
+  });
+
+  const labels = Object.keys(grupos).sort();
+  const dataLp = labels.map(k => grupos[k].lpCnt > 0 ? Number((grupos[k].lpSum / grupos[k].lpCnt).toFixed(1)) : 0);
+  const dataMat = labels.map(k => grupos[k].matCnt > 0 ? Number((grupos[k].matSum / grupos[k].matCnt).toFixed(1)) : 0);
+
+  const ctxHist = document.getElementById('chartEvolucaoHistorica');
+  if (ctxHist) {
+    if (chartHistorico) chartHistorico.destroy();
+    chartHistorico = new Chart(ctxHist, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Língua Portuguesa',
+            data: dataLp,
+            backgroundColor: '#0284c7',
+            borderRadius: 4,
+            barThickness: 28
+          },
+          {
+            label: 'Matemática',
+            data: dataMat,
+            backgroundColor: '#059669',
+            borderRadius: 4,
+            barThickness: 28
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#475569', font: { family: 'Outfit', size: 12, weight: '600' } } }
+        },
+        scales: {
+          y: { min: 0, max: 10, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#64748b' } },
+          x: { grid: { display: false }, ticks: { color: '#64748b' } }
+        }
+      }
+    });
+  }
+}
+
 async function renderizarGraficosDashboard() {
   const resAlunos = await fetch('/api/v1/cadastros/alunos');
   if (resAlunos.ok) {
-    const alunos = await resAlunos.json();
-    const grupos = {};
-    alunos.forEach(a => {
-      if (a.ausente) return;
-      const temLP = a.nota_lp !== null && a.nota_lp !== undefined;
-      const temMAT = a.nota_mat !== null && a.nota_mat !== undefined;
-      if (!temLP && !temMAT) return;
-      const chave = `${a.nome_escola || 'Escola'} • ${a.turma || 'Turma'}`;
-      if (!grupos[chave]) grupos[chave] = { lpSum: 0, lpCnt: 0, matSum: 0, matCnt: 0 };
-      if (temLP) { grupos[chave].lpSum += Number(a.nota_lp); grupos[chave].lpCnt += 1; }
-      if (temMAT) { grupos[chave].matSum += Number(a.nota_mat); grupos[chave].matCnt += 1; }
-    });
-
-    const labels = Object.keys(grupos).sort();
-    const dataLp = labels.map(k => grupos[k].lpCnt > 0 ? Number((grupos[k].lpSum / grupos[k].lpCnt).toFixed(1)) : 0);
-    const dataMat = labels.map(k => grupos[k].matCnt > 0 ? Number((grupos[k].matSum / grupos[k].matCnt).toFixed(1)) : 0);
-
-    const ctxHist = document.getElementById('chartEvolucaoHistorica');
-    if (ctxHist) {
-      if (chartHistorico) chartHistorico.destroy();
-      chartHistorico = new Chart(ctxHist, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Língua Portuguesa',
-              data: dataLp,
-              backgroundColor: '#0284c7',
-              borderRadius: 4,
-              barThickness: 28
-            },
-            {
-              label: 'Matemática',
-              data: dataMat,
-              backgroundColor: '#059669',
-              borderRadius: 4,
-              barThickness: 28
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: '#475569', font: { family: 'Outfit', size: 12, weight: '600' } } }
-          },
+    alunosDashboardCache = await resAlunos.json();
+    const selEscola = document.getElementById('dash-filtro-escola');
+    if (selEscola) {
+      const atual = selEscola.value || 'todas';
+      const escolasUnicas = [...new Set(alunosDashboardCache.map(a => a.nome_escola).filter(Boolean))].sort();
+      selEscola.innerHTML = '<option value="todas">Todas as Escolas</option>' +
+        escolasUnicas.map(e => `<option value="${e}">${e}</option>`).join('');
+      if (escolasUnicas.includes(atual)) selEscola.value = atual;
+      atualizarGraficoEscolasDashboard(selEscola.value);
+    } else {
+      atualizarGraficoEscolasDashboard('todas');
+    }
+  }
           scales: {
             x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
             y: { min: 0, max: 10, grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }

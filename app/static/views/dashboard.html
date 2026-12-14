@@ -49,9 +49,14 @@
       <!-- GRIDS DO DASHBOARD COM GRÁFICOS E ALERTAS -->
       <div class="dashboard-grid-2cols">
         <div class="content-card glass-panel">
-          <div class="content-card-header">
+          <div class="content-card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
             <h3>Desempenho por Escola e Turmas (Escala 0 a 10)</h3>
-            <span class="badge-tag primary">Português vs Matemática</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <select id="dash-filtro-escola" class="filter-select" style="font-size: 0.78rem; padding: 4px 8px; max-width: 220px;" onchange="atualizarGraficoEscolasDashboard(this.value)">
+                <option value="todas">Todas as Escolas</option>
+              </select>
+              <span class="badge-tag primary">Português vs Matemática</span>
+            </div>
           </div>
           <div class="chart-box">
             <canvas id="chartEvolucaoHistorica"></canvas>
