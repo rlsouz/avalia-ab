@@ -74,48 +74,46 @@ async function carregarTodasMetricas() {
 }
 
 async function renderizarGraficosDashboard() {
-  const resEvolucao = await fetch('/api/v1/relatorios/evolucao-historica');
-  if (resEvolucao.ok) {
-    const histData = await resEvolucao.json();
+  const resAlunos = await fetch('/api/v1/cadastros/alunos');
+  if (resAlunos.ok) {
+    const alunos = await resAlunos.json();
+    const grupos = {};
+    alunos.forEach(a => {
+      if (a.ausente) return;
+      const temLP = a.nota_lp !== null && a.nota_lp !== undefined;
+      const temMAT = a.nota_mat !== null && a.nota_mat !== undefined;
+      if (!temLP && !temMAT) return;
+      const chave = `${a.nome_escola || 'Escola'} • ${a.turma || 'Turma'}`;
+      if (!grupos[chave]) grupos[chave] = { lpSum: 0, lpCnt: 0, matSum: 0, matCnt: 0 };
+      if (temLP) { grupos[chave].lpSum += Number(a.nota_lp); grupos[chave].lpCnt += 1; }
+      if (temMAT) { grupos[chave].matSum += Number(a.nota_mat); grupos[chave].matCnt += 1; }
+    });
+
+    const labels = Object.keys(grupos).sort();
+    const dataLp = labels.map(k => grupos[k].lpCnt > 0 ? Number((grupos[k].lpSum / grupos[k].lpCnt).toFixed(1)) : 0);
+    const dataMat = labels.map(k => grupos[k].matCnt > 0 ? Number((grupos[k].matSum / grupos[k].matCnt).toFixed(1)) : 0);
+
     const ctxHist = document.getElementById('chartEvolucaoHistorica');
     if (ctxHist) {
       if (chartHistorico) chartHistorico.destroy();
       chartHistorico = new Chart(ctxHist, {
-        type: 'line',
+        type: 'bar',
         data: {
-          labels: histData.ciclos,
+          labels,
           datasets: [
             {
               label: 'Língua Portuguesa',
-              data: histData.lingua_portuguesa,
-              borderColor: '#0284c7',
-              backgroundColor: 'rgba(2, 132, 199, 0.08)',
-              tension: 0.3,
-              borderWidth: 3,
-              fill: true,
-              pointBackgroundColor: '#0284c7',
-              pointRadius: 4
+              data: dataLp,
+              backgroundColor: '#0284c7',
+              borderRadius: 4,
+              barThickness: 28
             },
             {
               label: 'Matemática',
-              data: histData.matematica,
-              borderColor: '#059669',
-              backgroundColor: 'rgba(5, 150, 105, 0.08)',
-              tension: 0.3,
-              borderWidth: 3,
-              fill: true,
-              pointBackgroundColor: '#059669',
-              pointRadius: 4
-            },
-            {
-              label: 'Meta Municipal Água Boa',
-              data: histData.meta_agua_boa,
-              borderColor: '#d97706',
-              borderDash: [6, 6],
-              tension: 0.2,
-              borderWidth: 2,
-              pointRadius: 0,
-              fill: false
+              data: dataMat,
+              backgroundColor: '#059669',
+              borderRadius: 4,
+              barThickness: 28
             }
           ]
         },
