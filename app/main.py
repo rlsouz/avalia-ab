@@ -610,9 +610,11 @@ def obter_metricas():
     nota_mat = round(float(avg_mat), 1) if avg_mat is not None else 0.0
 
     cfg_part = obter_config_db("participacao", ParametrizacaoParticipacao())
+    cursor.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(ausente, 0) = 0 AND (nota_lp IS NOT NULL OR nota_mat IS NOT NULL)")
+    alunos_avaliados_auto = cursor.fetchone()[0] or 0
     taxa_part_str = "0.0%"
     if cfg_part.alunos_previstos > 0:
-        taxa_calc = (cfg_part.alunos_avaliados / cfg_part.alunos_previstos) * 100.0
+        taxa_calc = (alunos_avaliados_auto / cfg_part.alunos_previstos) * 100.0
         taxa_part_str = f"{min(100.0, round(taxa_calc, 1)):.1f}%"
     elif total_estudantes > 0:
         cursor.execute("SELECT COALESCE(SUM(total_inscritos), 0), COALESCE(SUM(total_avaliados), 0) FROM avaliacoes")
@@ -771,7 +773,13 @@ def atualizar_parametrizacao_media_nivel(dados: ParametrizacaoMediaNivel):
 
 @app.get("/api/v1/configuracoes/participacao", response_model=ParametrizacaoParticipacao)
 def ler_cfg_participacao():
-    return obter_config_db("participacao", ParametrizacaoParticipacao())
+    cfg = obter_config_db("participacao", ParametrizacaoParticipacao())
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(ausente, 0) = 0 AND (nota_lp IS NOT NULL OR nota_mat IS NOT NULL)")
+    cfg.alunos_avaliados = cursor.fetchone()[0] or 0
+    conn.close()
+    return cfg
 
 @app.post("/api/v1/configuracoes/participacao", response_model=ParametrizacaoParticipacao)
 def salvar_cfg_participacao(dados: ParametrizacaoParticipacao):
