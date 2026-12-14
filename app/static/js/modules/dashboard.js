@@ -21,10 +21,12 @@ async function carregarTodasMetricas() {
       } else {
         kpiPart.textContent = data.kpis.taxa_participacao || "0.0%";
         const valNum = parseFloat(data.kpis.taxa_participacao) || 0;
-        if (valNum >= 90) {
-          kpiPartSub.innerHTML = '<span class="trend-up">+2.4%</span> Acima da meta do Compromisso Criança Alfabetizada';
-        } else {
-          kpiPartSub.innerHTML = '<span class="trend-up">●</span> Meta municipal: 90.0%';
+        if (kpiPartSub) {
+          if (valNum >= 90) {
+            kpiPartSub.innerHTML = '<span class="trend-up">+2.4%</span> Acima da meta do Compromisso Criança Alfabetizada';
+          } else {
+            kpiPartSub.innerHTML = '<span class="trend-up">●</span> Meta municipal: 90.0%';
+          }
         }
       }
     }
