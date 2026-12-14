@@ -1060,8 +1060,8 @@ function popularSelectEscolas(escolas) {
   const options = escolas.map(e => `<option value="${e.codigo}" data-nome="${e.nome}">[${e.codigo}] ${e.nome}</option>`).join('');
 
   if (selAluno) {
-    selAluno.innerHTML = options;
-    if (escolas.length > 0 && !selAluno.value) atualizarNomeEscolaPorCodigo(escolas[0].codigo);
+    selAluno.innerHTML = `<option value="">-- Selecione a Escola --</option>${options}`;
+    selAluno.value = '';
   }
   if (selTurma) {
     selTurma.innerHTML = options;
@@ -1075,7 +1075,7 @@ function popularSelectEscolas(escolas) {
 function atualizarNomeEscolaPorCodigo(codigo) {
   const esc = listaEscolasGlobal.find(e => e.codigo === codigo);
   const inputNome = document.getElementById('cad-alu-escola-nome');
-  if (inputNome && esc) inputNome.value = esc.nome;
+  if (inputNome) inputNome.value = esc ? esc.nome : '';
   
   // Atualizar dinamicamente as turmas disponíveis para a escola recém-selecionada
   popularSelectTurmasAluno(codigo, '');
