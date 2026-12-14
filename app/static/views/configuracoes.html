@@ -424,6 +424,31 @@
             </div>
           </div>
         </div>
+
+        <!-- CARD DE PARTICIPAÇÃO NA REDE -->
+        <div class="glass-panel" style="padding: 24px; margin-top: 20px; border-left: 4px solid #059669;">
+          <h3 style="margin: 0 0 6px 0; color: var(--gov-primary); font-size: 1.05rem;">Taxa de Participação da Rede (Painel Geral)</h3>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px;">
+            Informe o número de alunos previstos e o número de alunos avaliados para calcular automaticamente a porcentagem de participação exibida no Painel Geral.
+          </p>
+          <div class="modal-row" style="align-items: flex-end;">
+            <div class="modal-form-group">
+              <label>Número de Alunos Previstos</label>
+              <input type="number" id="cfg-alunos-previstos" class="modal-input" min="0" value="0" oninput="atualizarPreviewParticipacao()">
+            </div>
+            <div class="modal-form-group">
+              <label>Número de Alunos Avaliados</label>
+              <input type="number" id="cfg-alunos-avaliados" class="modal-input" min="0" value="0" oninput="atualizarPreviewParticipacao()">
+            </div>
+            <div class="modal-form-group">
+              <label>Porcentagem Calculada</label>
+              <div id="cfg-participacao-preview" style="font-size: 1.25rem; font-weight: 800; color: #059669; padding: 8px 12px; background: #ecfdf5; border-radius: 8px; text-align: center;">0.0%</div>
+            </div>
+            <div class="modal-form-group" style="flex: 0 0 auto;">
+              <button type="button" class="btn btn-primary" onclick="salvarConfigParticipacao()">Salvar Participação</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

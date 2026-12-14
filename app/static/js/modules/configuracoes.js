@@ -13,13 +13,53 @@ function trocarSubAbaConfig(subId) {
   document.getElementById('btn-subcfg-sincronizacao')?.classList.toggle('active', subId === 'sincronizacao');
 }
 
+function atualizarPreviewParticipacao() {
+  const prev = parseInt(document.getElementById('cfg-alunos-previstos')?.value || '0', 10) || 0;
+  const aval = parseInt(document.getElementById('cfg-alunos-avaliados')?.value || '0', 10) || 0;
+  const el = document.getElementById('cfg-participacao-preview');
+  if (!el) return;
+  const pct = prev > 0 ? Math.min(100, (aval / prev) * 100).toFixed(1) : '0.0';
+  el.textContent = `${pct}%`;
+}
+
+async function salvarConfigParticipacao() {
+  const alunos_previstos = parseInt(document.getElementById('cfg-alunos-previstos')?.value || '0', 10) || 0;
+  const alunos_avaliados = parseInt(document.getElementById('cfg-alunos-avaliados')?.value || '0', 10) || 0;
+  try {
+    const res = await fetch('/api/v1/configuracoes/participacao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alunos_previstos, alunos_avaliados })
+    });
+    if (res.ok) {
+      atualizarPreviewParticipacao();
+      if (typeof mostrarToast === 'function') mostrarToast('Taxa de participação salva com sucesso!');
+      if (typeof carregarMetricas === 'function') carregarMetricas();
+    } else {
+      if (typeof mostrarToast === 'function') mostrarToast('Erro ao salvar participação.', 'erro');
+    }
+  } catch (err) {
+    if (typeof mostrarToast === 'function') mostrarToast('Erro de conexão ao salvar participação.', 'erro');
+  }
+}
+
 async function carregarConfiguracoes() {
   try {
-    const [resMedia, resSec, resFunc] = await Promise.all([
+    const [resMedia, resSec, resFunc, resPart] = await Promise.all([
       fetch('/api/v1/configuracoes/parametrizacao-media-nivel'),
       fetch('/api/v1/configuracoes/seguranca'),
-      fetch('/api/v1/configuracoes/funcionalidades')
+      fetch('/api/v1/configuracoes/funcionalidades'),
+      fetch('/api/v1/configuracoes/participacao')
     ]);
+
+    if (resPart && resPart.ok) {
+      const p = await resPart.json();
+      const elPrev = document.getElementById('cfg-alunos-previstos');
+      const elAval = document.getElementById('cfg-alunos-avaliados');
+      if (elPrev) elPrev.value = p.alunos_previstos ?? 0;
+      if (elAval) elAval.value = p.alunos_avaliados ?? 0;
+      atualizarPreviewParticipacao();
+    }
 
     if (resMedia.ok) {
       const m = await resMedia.json();

@@ -462,6 +462,10 @@ class ParametrizacaoMediaNivel(BaseModel):
     nota_min_abaixo: float = 0.0
     nota_max_abaixo: float = 5.9
 
+class ParametrizacaoParticipacao(BaseModel):
+    alunos_previstos: int = 0
+    alunos_avaliados: int = 0
+
 
 # ==========================================
 # UTILITÁRIOS E RECALCULO DINÂMICO
@@ -605,8 +609,12 @@ def obter_metricas():
     nota_lp = round(float(avg_lp), 1) if avg_lp is not None else 0.0
     nota_mat = round(float(avg_mat), 1) if avg_mat is not None else 0.0
 
+    cfg_part = obter_config_db("participacao", ParametrizacaoParticipacao())
     taxa_part_str = "0.0%"
-    if total_estudantes > 0:
+    if cfg_part.alunos_previstos > 0:
+        taxa_calc = (cfg_part.alunos_avaliados / cfg_part.alunos_previstos) * 100.0
+        taxa_part_str = f"{min(100.0, round(taxa_calc, 1)):.1f}%"
+    elif total_estudantes > 0:
         cursor.execute("SELECT COALESCE(SUM(total_inscritos), 0), COALESCE(SUM(total_avaliados), 0) FROM avaliacoes")
         row_av = cursor.fetchone()
         tot_inscritos, tot_avaliados = (row_av[0] or 0), (row_av[1] or 0)
@@ -759,6 +767,17 @@ def atualizar_parametrizacao_media_nivel(dados: ParametrizacaoMediaNivel):
     salvar_config_db("parametrizacao_media_nivel", dados)
     recalcular_medias_rede()
     registrar_log_auditoria("Sistema / Admin", "admin", "PARAMETRIZACAO", "Atualização das faixas de corte e média geral de aprovação")
+    return dados
+
+@app.get("/api/v1/configuracoes/participacao", response_model=ParametrizacaoParticipacao)
+def ler_cfg_participacao():
+    return obter_config_db("participacao", ParametrizacaoParticipacao())
+
+@app.post("/api/v1/configuracoes/participacao", response_model=ParametrizacaoParticipacao)
+def salvar_cfg_participacao(dados: ParametrizacaoParticipacao):
+    dados.alunos_previstos = max(0, int(dados.alunos_previstos))
+    dados.alunos_avaliados = max(0, int(dados.alunos_avaliados))
+    salvar_config_db("participacao", dados)
     return dados
 
 # --- AUDITORIA LGPD (Art. 6º, VII) ---
