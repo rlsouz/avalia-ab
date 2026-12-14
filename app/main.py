@@ -1109,21 +1109,54 @@ def excluir_usuario(usuario_id: int):
     return {"message": f"Usuário {user['nome']} excluído com sucesso."}
 
 # 2. Escolas
-@app.get("/api/v1/cadastros/escolas", response_model=List[EscolaCadastro])
-def listar_escolas_cadastradas():
+def obter_escola_restrita_sessao(request: Request) -> tuple[str, str]:
+    """Retorna (codigo_escola, nome_escola) se o usuário logado tiver perfil diretor ou professor."""
+    sessao = getattr(request.state, "usuario_sessao", {}) or {}
+    perfil = (sessao.get("perfil") or "").strip().lower()
+    if perfil not in ("diretor", "professor"):
+        return ("", "")
+    uid = sessao.get("uid")
+    if not uid:
+        return ("", "")
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM escolas ORDER BY id ASC")
+    cursor.execute("SELECT COALESCE(codigo_escola, ''), COALESCE(nome_escola, ''), COALESCE(escola_vinculo, '') FROM usuarios WHERE id = ?", (uid,))
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
+        return ("", "")
+    cod = (row[0] or "").strip()
+    nome = (row[1] or row[2] or "").strip()
+    return (cod, nome)
+
+@app.get("/api/v1/cadastros/escolas", response_model=List[EscolaCadastro])
+def listar_escolas_cadastradas(request: Request):
+    cod_esc, nome_esc = obter_escola_restrita_sessao(request)
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    if cod_esc or nome_esc:
+        cursor.execute(
+            "SELECT * FROM escolas WHERE (codigo = ? OR lower(nome) = lower(?)) ORDER BY id ASC",
+            (cod_esc, nome_esc)
+        )
+    else:
+        cursor.execute("SELECT * FROM escolas ORDER BY id ASC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
     return rows
 
 @app.get("/api/v1/escolas", response_model=List[EscolaCadastro])
-def listar_escolas_compat(tipo: Optional[str] = Query(None)):
+def listar_escolas_compat(request: Request, tipo: Optional[str] = Query(None)):
     recalcular_medias_rede()
+    cod_esc, nome_esc = obter_escola_restrita_sessao(request)
     conn = get_db_connection()
     cursor = conn.cursor()
-    if tipo and tipo != "todos":
+    if cod_esc or nome_esc:
+        cursor.execute(
+            "SELECT * FROM escolas WHERE (codigo = ? OR lower(nome) = lower(?)) ORDER BY id ASC",
+            (cod_esc, nome_esc)
+        )
+    elif tipo and tipo != "todos":
         cursor.execute("SELECT * FROM escolas WHERE lower(tipo_unidade) = lower(?) ORDER BY id ASC", (tipo,))
     else:
         cursor.execute("SELECT * FROM escolas ORDER BY id ASC")
@@ -1216,17 +1249,17 @@ def excluir_escola(escola_id: int):
 def listar_alunos_cadastrados(request: Request):
     sessao = getattr(request.state, "usuario_sessao", {}) or {}
     perfil = (sessao.get("perfil") or "").lower()
-    escola_vinculo = (sessao.get("escola_vinculo") or "").strip()
+    cod_esc, nome_esc = obter_escola_restrita_sessao(request)
 
-    if perfil == "professor" and not escola_vinculo:
-        raise HTTPException(status_code=403, detail="Acesso negado: Perfil Professor sem escola vinculada.")
+    if perfil in ("professor", "diretor") and not (cod_esc or nome_esc):
+        raise HTTPException(status_code=403, detail="Acesso negado: Perfil sem escola vinculada no cadastro.")
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    if perfil in ("professor", "diretor") and escola_vinculo:
+    if perfil in ("professor", "diretor") and (cod_esc or nome_esc):
         cursor.execute(
-            "SELECT * FROM alunos WHERE (lower(nome_escola) = lower(?) OR codigo_escola = ?) ORDER BY id ASC",
-            (escola_vinculo, escola_vinculo)
+            "SELECT * FROM alunos WHERE (codigo_escola = ? OR lower(nome_escola) = lower(?)) ORDER BY id ASC",
+            (cod_esc, nome_esc)
         )
     else:
         cursor.execute("SELECT * FROM alunos ORDER BY id ASC")
@@ -1650,10 +1683,17 @@ def excluir_cargo(cargo_id: int):
 
 # 5. Turmas
 @app.get("/api/v1/cadastros/turmas", response_model=List[TurmaCadastro])
-def listar_turmas_cadastradas():
+def listar_turmas_cadastradas(request: Request):
+    cod_esc, nome_esc = obter_escola_restrita_sessao(request)
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM turmas ORDER BY id ASC")
+    if cod_esc or nome_esc:
+        cursor.execute(
+            "SELECT * FROM turmas WHERE (codigo_escola = ? OR lower(nome_escola) = lower(?)) ORDER BY id ASC",
+            (cod_esc, nome_esc)
+        )
+    else:
+        cursor.execute("SELECT * FROM turmas ORDER BY id ASC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
     return rows
