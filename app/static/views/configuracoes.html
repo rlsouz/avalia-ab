@@ -16,6 +16,9 @@
         <button class="sub-tab-btn active" id="btn-subcfg-media-niveis" onclick="trocarSubAbaConfig('media-niveis')">
           Média Geral & Níveis de Aprendizagem
         </button>
+        <button class="sub-tab-btn" id="btn-subcfg-participacao" onclick="trocarSubAbaConfig('participacao')">
+          Taxa de Participação
+        </button>
         <button class="sub-tab-btn" id="btn-subcfg-seguranca" onclick="trocarSubAbaConfig('seguranca')">
           Seguranças & Acessos
         </button>
@@ -424,12 +427,14 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- CARD DE PARTICIPAÇÃO NA REDE -->
-        <div class="glass-panel" style="padding: 24px; margin-top: 20px; border-left: 4px solid #059669;">
+      <!-- Sub-Aba: Taxa de Participação da Rede -->
+      <div id="sub-config-participacao" class="sub-config-content" style="display: none;">
+        <div class="glass-panel" style="padding: 24px; border-left: 4px solid #059669;">
           <h3 style="margin: 0 0 6px 0; color: var(--gov-primary); font-size: 1.05rem;">Taxa de Participação da Rede (Painel Geral)</h3>
           <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px;">
-            Informe o número de alunos previstos e o número de alunos avaliados para calcular automaticamente a porcentagem de participação exibida no Painel Geral.
+            Informe o número de alunos previstos e o sistema calcula automaticamente os alunos avaliados e a porcentagem de participação exibida no Painel Geral.
           </p>
           <div class="modal-row" style="align-items: flex-end;">
             <div class="modal-form-group">
