@@ -543,6 +543,21 @@ function abrirModalCadUsuario() {
   document.getElementById('modal-cad-usuario').classList.add('active');
 }
 
+function preencherNomeEscolaUsuario(codigoDigitado) {
+  const inputNome = document.getElementById('cad-usu-nome-escola');
+  if (!inputNome) return;
+  const cod = String(codigoDigitado || '').trim().toLowerCase();
+  if (!cod) {
+    inputNome.value = '';
+    return;
+  }
+  const escolas = Array.isArray(listaEscolasGlobal) ? listaEscolasGlobal : [];
+  const encontrada = escolas.find(e => String(e.codigo || '').trim().toLowerCase() === cod);
+  if (encontrada) {
+    inputNome.value = encontrada.nome || '';
+  }
+}
+
 function abrirModalEditarUsuario(id) {
   const u = listaUsuariosGlobal.find(item => item.id === id);
   if (!u) return;
