@@ -148,14 +148,6 @@ async function renderizarGraficosDashboard() {
       atualizarGraficoEscolasDashboard('todas');
     }
   }
-          scales: {
-            x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
-            y: { min: 0, max: 10, grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }
-          }
-        }
-      });
-    }
-  }
 
   const resNiveis = await fetch('/api/v1/relatorios/distribuicao-niveis');
   if (resNiveis.ok) {
