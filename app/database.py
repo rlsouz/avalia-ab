@@ -376,9 +376,24 @@ def init_db():
         telefone TEXT NOT NULL,
         email TEXT NOT NULL,
         escola_vinculo TEXT DEFAULT '',
+        codigo_escola TEXT DEFAULT '',
+        nome_escola TEXT DEFAULT '',
         status TEXT DEFAULT 'Ativo'
     );
     """)
+    try:
+        if is_pg:
+            cursor.execute("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS codigo_escola TEXT DEFAULT '';")
+            cursor.execute("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS nome_escola TEXT DEFAULT '';")
+        else:
+            cursor.execute("PRAGMA table_info(usuarios)")
+            cols_usu = [r[1] for r in cursor.fetchall()]
+            if "codigo_escola" not in cols_usu:
+                cursor.execute("ALTER TABLE usuarios ADD COLUMN codigo_escola TEXT DEFAULT '';")
+            if "nome_escola" not in cols_usu:
+                cursor.execute("ALTER TABLE usuarios ADD COLUMN nome_escola TEXT DEFAULT '';")
+    except Exception:
+        pass
 
     # 2. Escolas
     cursor.execute(f"""

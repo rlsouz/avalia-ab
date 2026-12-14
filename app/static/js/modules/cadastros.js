@@ -555,6 +555,10 @@ function abrirModalEditarUsuario(id) {
   document.getElementById('cad-usu-endereco').value = u.endereco;
   document.getElementById('cad-usu-telefone').value = u.telefone;
   document.getElementById('cad-usu-email').value = u.email;
+  const inputCodEsc = document.getElementById('cad-usu-codigo-escola');
+  if (inputCodEsc) inputCodEsc.value = u.codigo_escola || '';
+  const inputNomeEsc = document.getElementById('cad-usu-nome-escola');
+  if (inputNomeEsc) inputNomeEsc.value = u.nome_escola || '';
 
   const selPerfil = document.getElementById('cad-usu-perfil');
   if (selPerfil) selPerfil.value = u.perfil || 'admin';
@@ -590,6 +594,8 @@ async function salvarNovoUsuario(e) {
   const endereco = document.getElementById('cad-usu-endereco').value;
   const telefone = document.getElementById('cad-usu-telefone').value;
   const email = document.getElementById('cad-usu-email').value;
+  const codigo_escola = document.getElementById('cad-usu-codigo-escola')?.value || '';
+  const nome_escola = document.getElementById('cad-usu-nome-escola')?.value || '';
   const perfil = document.getElementById('cad-usu-perfil')?.value || 'admin';
   const senha = document.getElementById('cad-usu-senha')?.value || '';
   const senhaConfirma = document.getElementById('cad-usu-senha-confirma')?.value || '';
@@ -608,7 +614,7 @@ async function salvarNovoUsuario(e) {
     }
   }
 
-  const payload = { nome, cpf, endereco, telefone, email, perfil };
+  const payload = { nome, cpf, endereco, telefone, email, codigo_escola, nome_escola, perfil };
   if (senha) {
     payload.senha = senha;
   }

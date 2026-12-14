@@ -253,6 +253,8 @@ class Usuario(BaseModel):
     telefone: str
     email: str
     escola_vinculo: Optional[str] = ""
+    codigo_escola: Optional[str] = ""
+    nome_escola: Optional[str] = ""
     status: str = "Ativo"
 
 class NovoUsuarioDTO(BaseModel):
@@ -265,6 +267,8 @@ class NovoUsuarioDTO(BaseModel):
     telefone: str
     email: str
     escola_vinculo: Optional[str] = ""
+    codigo_escola: Optional[str] = ""
+    nome_escola: Optional[str] = ""
 
 # b. Escola
 class EscolaCadastro(BaseModel):
@@ -982,7 +986,7 @@ def redefinir_senha_usuario(dados: RedefinirSenhaDTO, request: Request):
 def listar_usuarios_cadastrados():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, codigo, nome, cpf, cargo, perfil, endereco, telefone, email, escola_vinculo, status FROM usuarios ORDER BY id ASC")
+    cursor.execute("SELECT id, codigo, nome, cpf, cargo, perfil, endereco, telefone, email, escola_vinculo, COALESCE(codigo_escola, '') AS codigo_escola, COALESCE(nome_escola, '') AS nome_escola, status FROM usuarios ORDER BY id ASC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
     return rows
@@ -1019,6 +1023,8 @@ def cadastrar_usuario(dados: NovoUsuarioDTO):
     codigo_seq = f"{novo_id:04d}"
     perfil = dados.perfil or "admin"
     escola_vinc = dados.escola_vinculo or ""
+    codigo_esc = (dados.codigo_escola or "").strip()
+    nome_esc = (dados.nome_escola or "").strip()
 
     cargo = dados.cargo or ""
     senha_hash = ""
@@ -1026,13 +1032,13 @@ def cadastrar_usuario(dados: NovoUsuarioDTO):
         senha_hash = gerar_hash_senha_segura(dados.senha)
 
     cursor.execute("""
-        INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Ativo')
-    """, (codigo_seq, dados.nome, dados.cpf, cargo, perfil, senha_hash, dados.endereco, dados.telefone, dados.email, escola_vinc))
+        INSERT INTO usuarios (codigo, nome, cpf, cargo, perfil, senha_hash, endereco, telefone, email, escola_vinculo, codigo_escola, nome_escola, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Ativo')
+    """, (codigo_seq, dados.nome, dados.cpf, cargo, perfil, senha_hash, dados.endereco, dados.telefone, dados.email, escola_vinc, codigo_esc, nome_esc))
     inserted_id = cursor.lastrowid
 
     conn.commit()
-    cursor.execute("SELECT id, codigo, nome, cpf, cargo, perfil, endereco, telefone, email, escola_vinculo, status FROM usuarios WHERE id = ?", (inserted_id,))
+    cursor.execute("SELECT id, codigo, nome, cpf, cargo, perfil, endereco, telefone, email, escola_vinculo, COALESCE(codigo_escola, '') AS codigo_escola, COALESCE(nome_escola, '') AS nome_escola, status FROM usuarios WHERE id = ?", (inserted_id,))
     row = dict(cursor.fetchone())
     conn.close()
     return row
@@ -1059,6 +1065,8 @@ def atualizar_usuario(usuario_id: int, dados: NovoUsuarioDTO):
     
     perfil = dados.perfil or user["perfil"] or "admin"
     escola_vinc = dados.escola_vinculo if dados.escola_vinculo is not None else user["escola_vinculo"]
+    codigo_esc = dados.codigo_escola.strip() if dados.codigo_escola is not None else (user["codigo_escola"] or "")
+    nome_esc = dados.nome_escola.strip() if dados.nome_escola is not None else (user["nome_escola"] or "")
     cargo = dados.cargo if dados.cargo is not None else (user["cargo"] or "")
 
     # Se uma nova senha foi preenchida, atualiza o hash PBKDF2-SHA256, senão mantém a existente
@@ -1066,15 +1074,15 @@ def atualizar_usuario(usuario_id: int, dados: NovoUsuarioDTO):
         nova_senha_hash = gerar_hash_senha_segura(dados.senha)
         cursor.execute("""
             UPDATE usuarios 
-            SET nome = ?, cpf = ?, cargo = ?, perfil = ?, senha_hash = ?, endereco = ?, telefone = ?, email = ?, escola_vinculo = ?
+            SET nome = ?, cpf = ?, cargo = ?, perfil = ?, senha_hash = ?, endereco = ?, telefone = ?, email = ?, escola_vinculo = ?, codigo_escola = ?, nome_escola = ?
             WHERE id = ?
-        """, (dados.nome, dados.cpf, cargo, perfil, nova_senha_hash, dados.endereco, dados.telefone, dados.email, escola_vinc, usuario_id))
+        """, (dados.nome, dados.cpf, cargo, perfil, nova_senha_hash, dados.endereco, dados.telefone, dados.email, escola_vinc, codigo_esc, nome_esc, usuario_id))
     else:
         cursor.execute("""
             UPDATE usuarios 
-            SET nome = ?, cpf = ?, cargo = ?, perfil = ?, endereco = ?, telefone = ?, email = ?, escola_vinculo = ?
+            SET nome = ?, cpf = ?, cargo = ?, perfil = ?, endereco = ?, telefone = ?, email = ?, escola_vinculo = ?, codigo_escola = ?, nome_escola = ?
             WHERE id = ?
-        """, (dados.nome, dados.cpf, cargo, perfil, dados.endereco, dados.telefone, dados.email, escola_vinc, usuario_id))
+        """, (dados.nome, dados.cpf, cargo, perfil, dados.endereco, dados.telefone, dados.email, escola_vinc, codigo_esc, nome_esc, usuario_id))
 
     conn.commit()
     cursor.execute("SELECT id, codigo, nome, cpf, cargo, perfil, endereco, telefone, email, escola_vinculo, status FROM usuarios WHERE id = ?", (usuario_id,))
