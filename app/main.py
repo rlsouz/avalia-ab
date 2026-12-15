@@ -1182,7 +1182,10 @@ def listar_escolas_cadastradas(request: Request):
 
 @app.get("/api/v1/escolas", response_model=List[EscolaCadastro])
 def listar_escolas_compat(request: Request, tipo: Optional[str] = Query(None)):
-    recalcular_medias_rede()
+    try:
+        recalcular_medias_rede()
+    except Exception as e:
+        print(f"[AVISO] recalcular_medias_rede falhou: {e}")
     cod_esc, nome_esc = obter_escola_restrita_sessao(request)
     conn = get_db_connection()
     cursor = conn.cursor()
