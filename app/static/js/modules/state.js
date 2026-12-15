@@ -596,11 +596,11 @@ const PERMISSOES_RBAC_UI = {
     nome: "Professor(a)",
     podeConfigurar: false,
     podeCadastros: false,
-    podeInserirNotas: true,
+    podeInserirNotas: false,
     podeRelatorios: true,
     podeExcluir: false,
     podeExportar: false,
-    telasPermitidas: ['dashboard', 'notas', 'alunos', 'relatorios']
+    telasPermitidas: ['dashboard', 'alunos', 'relatorios']
   }
 };
 
