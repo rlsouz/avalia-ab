@@ -127,27 +127,56 @@ function renderizarAlunosQuadro(alunos) {
 
   if (tbody) {
     tbody.innerHTML = '';
+function formatarTitleCase(texto) {
+  if (!texto) return '';
+  const preposicoes = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+  return String(texto)
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((p, idx) => (idx > 0 && preposicoes.has(p)) ? p : p.charAt(0).toUpperCase() + p.slice(1))
+    .join(' ');
+}
+
+function obterClasseNota(nota, isAusente) {
+  if (isAusente) return 'nota-ausente tabular-nums';
+  if (nota === null || nota === undefined) return 'tabular-nums';
+  if (nota >= 8.0) return 'nota-avancado tabular-nums';
+  if (nota >= 5.0) return 'nota-basico tabular-nums';
+  return 'nota-abaixo tabular-nums';
+}
+
+function obterClasseBadgeNivel(nivel, isAusente) {
+  if (isAusente || nivel === 'Ausente') return 'badge-pill badge-ausente-slate';
+  if (nivel === 'Avançado') return 'badge-pill badge-avancado-emerald';
+  if (nivel === 'Adequado' || nivel === 'Básico') return 'badge-pill badge-basico-amber';
+  if (nivel === 'Abaixo do Básico') return 'badge-pill badge-abaixo-red';
+  return 'badge-pill badge-ausente-slate';
+}
+
     alunos.forEach(al => {
       const tr = document.createElement('tr');
+      const isAusente = Boolean(al.ausente);
       const temLp = al.nota_lp !== undefined && al.nota_lp !== null;
       const temMat = al.nota_mat !== undefined && al.nota_mat !== null;
       const notaLp = temLp ? Number(al.nota_lp) : null;
       const notaMat = temMat ? Number(al.nota_mat) : null;
       const mediaGeral = (temLp && temMat) ? (notaLp + notaMat) / 2 : (temLp ? notaLp : (temMat ? notaMat : null));
+      const nivelTexto = isAusente ? 'Ausente' : (al.nivel_lp || 'Sem Nota');
 
       tr.innerHTML = `
-        <td><code>${al.codigo_aluno}</code></td>
-        <td><strong>${al.nome}</strong></td>
-        <td>${al.nome_escola}</td>
-        <td><span class="badge-tag primary">${al.turma}</span></td>
-        <td><strong style="color: var(--color-success);">${al.frequencia}</strong></td>
-        <td><strong style="color: var(--gov-primary);">${notaLp !== null ? formatarNota(notaLp) : ''}</strong></td>
-        <td><strong style="color: var(--color-success);">${notaMat !== null ? formatarNota(notaMat) : ''}</strong></td>
-        <td><strong style="color: #d97706;">${mediaGeral !== null ? formatarNota(mediaGeral) : ''}</strong></td>
-        <td><span class="badge-status ${obterClasseNivel(al.nivel_lp)}">${al.nivel_lp}</span></td>
+        <td><code class="student-code-freq">${al.codigo_aluno}</code></td>
+        <td><span class="student-name-title">${formatarTitleCase(al.nome)}</span></td>
+        <td><span class="student-school-sub">${al.nome_escola || ''}</span></td>
+        <td><span class="badge-pill badge-turma-blue">${al.turma}</span></td>
+        <td><span class="student-code-freq" style="color: #059669;">${al.frequencia}</span></td>
+        <td><span class="${obterClasseNota(notaLp, isAusente)}">${isAusente ? '0,0' : (notaLp !== null ? formatarNota(notaLp) : '')}</span></td>
+        <td><span class="${obterClasseNota(notaMat, isAusente)}">${isAusente ? '0,0' : (notaMat !== null ? formatarNota(notaMat) : '')}</span></td>
+        <td><span class="${obterClasseNota(mediaGeral, isAusente)} nota-media-bold">${isAusente ? '0,0' : (mediaGeral !== null ? formatarNota(mediaGeral) : '')}</span></td>
+        <td><span class="${obterClasseBadgeNivel(nivelTexto, isAusente)}">${nivelTexto}</span></td>
         <td>
           <div style="display: flex; gap: 6px;">
-            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="abrirBoletimEstudante(${al.id})">
+            <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 13px; font-weight: 500; white-space: nowrap;" onclick="abrirBoletimEstudante(${al.id})">
               Boletim
             </button>
           </div>
