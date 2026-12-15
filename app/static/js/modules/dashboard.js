@@ -135,13 +135,22 @@ function atualizarGraficoEscolasDashboard(escolaFiltro = 'todas') {
 }
 
 async function renderizarGraficosDashboard() {
-  const resAlunos = await fetch('/api/v1/cadastros/alunos');
+  const [resAlunos, resEscolas] = await Promise.all([
+    fetch('/api/v1/cadastros/alunos'),
+    fetch('/api/v1/cadastros/escolas')
+  ]);
   if (resAlunos.ok) {
     alunosDashboardCache = await resAlunos.json();
     const selEscola = document.getElementById('dash-filtro-escola');
     if (selEscola) {
       const atual = selEscola.value || 'todas';
-      const escolasUnicas = [...new Set(alunosDashboardCache.map(a => a.nome_escola).filter(Boolean))].sort();
+      let escolasUnicas = [];
+      if (resEscolas.ok) {
+        const listaEsc = await resEscolas.json();
+        escolasUnicas = [...new Set(listaEsc.map(e => e.nome).filter(Boolean))].sort();
+      } else {
+        escolasUnicas = [...new Set(alunosDashboardCache.map(a => a.nome_escola).filter(Boolean))].sort();
+      }
       selEscola.innerHTML = '<option value="todas">Todas as Escolas</option>' +
         escolasUnicas.map(e => `<option value="${e}">${e}</option>`).join('');
       if (escolasUnicas.includes(atual)) selEscola.value = atual;
