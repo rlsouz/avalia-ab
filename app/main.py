@@ -566,7 +566,13 @@ def obter_config_db(chave: str, default_obj: Any) -> Any:
 def salvar_config_db(chave: str, obj: BaseModel):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES (?, ?)", (chave, json.dumps(obj.dict())))
+    valor_json = json.dumps(obj.dict())
+    cursor.execute("SELECT chave FROM configuracoes WHERE chave = ?", (chave,))
+    existe = cursor.fetchone()
+    if existe:
+        cursor.execute("UPDATE configuracoes SET valor = ? WHERE chave = ?", (valor_json, chave))
+    else:
+        cursor.execute("INSERT INTO configuracoes (chave, valor) VALUES (?, ?)", (chave, valor_json))
     conn.commit()
     conn.close()
 
