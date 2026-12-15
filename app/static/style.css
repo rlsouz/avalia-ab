@@ -1754,3 +1754,111 @@ main, .app-main, #main-content {
     margin: 0 !important;
   }
 }
+
+/* ==========================================================================
+   RESPONSIVIDADE COMPLETA (Desktop, Tablet <= 1024px e Celular <= 768px)
+   ========================================================================== */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-grid-2cols {
+    grid-template-columns: 1fr !important;
+  }
+
+  .grid-filtros-notas {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-top-row {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+  }
+
+  .header-brand img,
+  .header-institutional-brand img {
+    max-height: 44px !important;
+    width: auto !important;
+  }
+
+  .header-info-row {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  .header-nav-bar {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 4px !important;
+  }
+
+  .nav-tab-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 0.8rem !important;
+    padding: 8px 12px !important;
+  }
+
+  .metrics-grid,
+  .grid-filtros-notas {
+    grid-template-columns: 1fr !important;
+  }
+
+  .modal-row {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .modal-content,
+  .modal-card {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    padding: 16px !important;
+  }
+
+  .screen-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .screen-header h2 {
+    font-size: 1.2rem !important;
+  }
+
+  .metric-value {
+    font-size: 1.75rem !important;
+  }
+
+  .view-control-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+}
