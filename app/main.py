@@ -1180,7 +1180,7 @@ def listar_escolas_cadastradas(request: Request):
     conn.close()
     return rows
 
-@app.get("/api/v1/escolas", response_model=List[EscolaCadastro])
+@app.get("/api/v1/escolas")
 def listar_escolas_compat(request: Request, tipo: Optional[str] = Query(None)):
     try:
         try:
