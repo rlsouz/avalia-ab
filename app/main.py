@@ -471,7 +471,9 @@ class ParametrizacaoParticipacao(BaseModel):
 # UTILITÁRIOS E RECALCULO DINÂMICO
 # ==========================================
 
-def determinar_nivel(nota: float, param: Optional[ParametrizacaoMediaNivel] = None) -> str:
+def determinar_nivel(nota: Optional[float], param: Optional[ParametrizacaoMediaNivel] = None) -> str:
+    if nota is None:
+        return "Sem Nota"
     if param is None:
         param = obter_config_db("parametrizacao_media_nivel", ParametrizacaoMediaNivel())
 
