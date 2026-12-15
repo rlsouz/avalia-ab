@@ -129,9 +129,11 @@ function renderizarAlunosQuadro(alunos) {
     tbody.innerHTML = '';
     alunos.forEach(al => {
       const tr = document.createElement('tr');
-      const notaLp = (al.nota_lp !== undefined && al.nota_lp !== null) ? Number(al.nota_lp) : 0.0;
-      const notaMat = (al.nota_mat !== undefined && al.nota_mat !== null) ? Number(al.nota_mat) : 0.0;
-      const mediaGeral = (notaLp + notaMat) / 2;
+      const temLp = al.nota_lp !== undefined && al.nota_lp !== null;
+      const temMat = al.nota_mat !== undefined && al.nota_mat !== null;
+      const notaLp = temLp ? Number(al.nota_lp) : null;
+      const notaMat = temMat ? Number(al.nota_mat) : null;
+      const mediaGeral = (temLp && temMat) ? (notaLp + notaMat) / 2 : (temLp ? notaLp : (temMat ? notaMat : null));
 
       tr.innerHTML = `
         <td><code>${al.codigo_aluno}</code></td>
@@ -139,9 +141,9 @@ function renderizarAlunosQuadro(alunos) {
         <td>${al.nome_escola}</td>
         <td><span class="badge-tag primary">${al.turma}</span></td>
         <td><strong style="color: var(--color-success);">${al.frequencia}</strong></td>
-        <td><strong style="color: var(--gov-primary);">${formatarNota(notaLp)}</strong></td>
-        <td><strong style="color: var(--color-success);">${formatarNota(notaMat)}</strong></td>
-        <td><strong style="color: #d97706;">${formatarNota(mediaGeral)}</strong></td>
+        <td><strong style="color: var(--gov-primary);">${notaLp !== null ? formatarNota(notaLp) : ''}</strong></td>
+        <td><strong style="color: var(--color-success);">${notaMat !== null ? formatarNota(notaMat) : ''}</strong></td>
+        <td><strong style="color: #d97706;">${mediaGeral !== null ? formatarNota(mediaGeral) : ''}</strong></td>
         <td><span class="badge-status ${obterClasseNivel(al.nivel_lp)}">${al.nivel_lp}</span></td>
         <td>
           <div style="display: flex; gap: 6px;">
