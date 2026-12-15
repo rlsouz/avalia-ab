@@ -563,7 +563,7 @@ try {
 
 const PERMISSOES_RBAC_UI = {
   admin: {
-    nome: "Administrador (SEDUC / TI)",
+    nome: "Administrador(a) / TI",
     podeConfigurar: true,
     podeCadastros: true,
     podeInserirNotas: true,
@@ -573,7 +573,7 @@ const PERMISSOES_RBAC_UI = {
     telasPermitidas: ['dashboard', 'cadastros', 'escolas', 'alunos', 'notas', 'relatorios', 'configuracoes']
   },
   coordenador: {
-    nome: "Coordenador Pedagógico",
+    nome: "Assessor(a)",
     podeConfigurar: false,
     podeCadastros: true,
     podeInserirNotas: true,
@@ -583,7 +583,7 @@ const PERMISSOES_RBAC_UI = {
     telasPermitidas: ['dashboard', 'cadastros', 'escolas', 'alunos', 'notas', 'relatorios']
   },
   diretor: {
-    nome: "Diretor / Secretário Escolar",
+    nome: "Diretor(a) / Coordenador(a)",
     podeConfigurar: false,
     podeCadastros: true,
     podeInserirNotas: true,
@@ -593,7 +593,7 @@ const PERMISSOES_RBAC_UI = {
     telasPermitidas: ['dashboard', 'cadastros', 'escolas', 'alunos', 'notas', 'relatorios']
   },
   professor: {
-    nome: "Professor / Docente",
+    nome: "Professor(a)",
     podeConfigurar: false,
     podeCadastros: false,
     podeInserirNotas: true,
