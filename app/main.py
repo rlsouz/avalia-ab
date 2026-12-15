@@ -1183,24 +1183,27 @@ def listar_escolas_cadastradas(request: Request):
 @app.get("/api/v1/escolas", response_model=List[EscolaCadastro])
 def listar_escolas_compat(request: Request, tipo: Optional[str] = Query(None)):
     try:
-        recalcular_medias_rede()
+        try:
+            recalcular_medias_rede()
+        except Exception as e:
+            print(f"[AVISO] recalcular_medias_rede falhou: {e}")
+        cod_esc, nome_esc = obter_escola_restrita_sessao(request)
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        if cod_esc or nome_esc:
+            cursor.execute(
+                "SELECT * FROM escolas WHERE (codigo = ? OR lower(nome) = lower(?)) ORDER BY id ASC",
+                (cod_esc, nome_esc)
+            )
+        elif tipo and tipo != "todos":
+            cursor.execute("SELECT * FROM escolas WHERE lower(tipo_unidade) = lower(?) ORDER BY id ASC", (tipo,))
+        else:
+            cursor.execute("SELECT * FROM escolas ORDER BY id ASC")
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return rows
     except Exception as e:
-        print(f"[AVISO] recalcular_medias_rede falhou: {e}")
-    cod_esc, nome_esc = obter_escola_restrita_sessao(request)
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    if cod_esc or nome_esc:
-        cursor.execute(
-            "SELECT * FROM escolas WHERE (codigo = ? OR lower(nome) = lower(?)) ORDER BY id ASC",
-            (cod_esc, nome_esc)
-        )
-    elif tipo and tipo != "todos":
-        cursor.execute("SELECT * FROM escolas WHERE lower(tipo_unidade) = lower(?) ORDER BY id ASC", (tipo,))
-    else:
-        cursor.execute("SELECT * FROM escolas ORDER BY id ASC")
-    rows = [dict(r) for r in cursor.fetchall()]
-    conn.close()
-    return rows
+        raise HTTPException(status_code=500, detail=f"Erro ao listar escolas: {type(e).__name__}: {e}")
 
 @app.post("/api/v1/cadastros/escolas", response_model=EscolaCadastro, status_code=201)
 def cadastrar_escola(dados: NovaEscolaCadastroDTO):
