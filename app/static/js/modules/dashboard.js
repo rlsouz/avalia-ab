@@ -81,7 +81,7 @@ function atualizarGraficoEscolasDashboard(escolaFiltro = 'todas') {
   const grupos = {};
   alunosDashboardCache.forEach(a => {
     if (a.ausente) return;
-    if (escolaFiltro !== 'todas' && (a.nome_escola || '') !== escolaFiltro) return;
+    if (escolaFiltro !== 'todas' && (a.nome_escola || '').trim().toLowerCase() !== String(escolaFiltro || '').trim().toLowerCase()) return;
     const temLP = a.nota_lp !== null && a.nota_lp !== undefined;
     const temMAT = a.nota_mat !== null && a.nota_mat !== undefined;
     if (!temLP && !temMAT) return;
