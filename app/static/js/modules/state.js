@@ -585,12 +585,12 @@ const PERMISSOES_RBAC_UI = {
   diretor: {
     nome: "Diretor(a) / Coordenador(a)",
     podeConfigurar: false,
-    podeCadastros: true,
+    podeCadastros: false,
     podeInserirNotas: false,
     podeRelatorios: true,
     podeExcluir: false,
     podeExportar: true,
-    telasPermitidas: ['dashboard', 'cadastros', 'escolas', 'alunos', 'relatorios']
+    telasPermitidas: ['dashboard', 'escolas', 'alunos', 'relatorios']
   },
   professor: {
     nome: "Professor(a)",
